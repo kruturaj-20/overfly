@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build & release outputs
+dist/
+src-tauri/target/
+release-assets/
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# Temporary capture, benchmark & scratch files
+*-raw.mp4
+palette*.png
+bench.csv
+*.tmp
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/settings.json

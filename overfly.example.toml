@@ -1,0 +1,27 @@
+# Overfly V4 — Declarative 4-Role Desktop Agent Configuration
+# Copy to ~/.overfly/overfly.toml (or ./overfly.toml for per-workspace overrides).
+# Or run: overfly-cli config --init
+# Note: API keys are NEVER stored in plaintext here — they live encrypted in Windows DPAPI (~/.overfly/secrets.dpapi).
+
+[speech]
+mode = "auto"                  # auto | groq | openai | custom | webspeech
+# model = "whisper-large-v3-turbo"
+hands_free = false             # true = continuous always-listening voice with barge-in
+speak_replies = false          # true = speak assistant responses aloud
+
+[brain]
+provider = "ollama"            # gemini | openai | anthropic | ollama | custom
+model = "qwen2.5vl:7b"         # or "gemini-2.5-flash", "gpt-4.1", "claude-sonnet-4-20250514"
+# base_url = "http://127.0.0.1:11434"
+# custom_preset = "openrouter"
+responses_api = false          # auto-enabled for gpt-5 / o3 / o4 / codex
+max_steps = 12
+
+[motor]
+confirm_risky_actions = true   # Native Win32 inline Review Bar for delete/send/pay/terminal
+allow_developer_terminals = false
+live_fps = 1.0
+
+[verify]
+settle_timeout_ms = 420
+confirm_drift_max_delta = 8

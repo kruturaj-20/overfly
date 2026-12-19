@@ -1,0 +1,109 @@
+name: Release Windows Installers
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-release:
+    runs-on: windows-latest
+    env:
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "src-tauri -> target"
+          shared-key: "windows-release"
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: TypeScript typecheck
+        run: pnpm typecheck
+
+      - name: Vite production build
+        run: pnpm build
+
+      - name: Node security & parser tests
+        run: pnpm test
+
+      - name: Rust unit & integration tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Build Tauri Windows installers (MSI + NSIS)
+        run: pnpm tauri:build
+
+      - name: Build standalone overfly-cli.exe
+        run: cargo build --release --manifest-path src-tauri/Cargo.toml --bin overfly-cli
+
+      - name: Package portable Windows bundle & Chrome/Edge extension ZIP
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force release-assets | Out-Null
+
+          # Copy MSI and NSIS .exe installers
+          $msi = Get-ChildItem "src-tauri/target/release/bundle/msi/*.msi" -ErrorAction SilentlyContinue
+          $nsis = Get-ChildItem "src-tauri/target/release/bundle/nsis/*.exe" -ErrorAction SilentlyContinue
+          if (-not $msi) { throw "Missing MSI installer under src-tauri/target/release/bundle/msi/" }
+          if (-not $nsis) { throw "Missing NSIS installer under src-tauri/target/release/bundle/nsis/" }
+          $msi | Copy-Item -Destination release-assets
+          $nsis | Copy-Item -Destination release-assets
+
+          # Standalone CLI binary
+          Copy-Item "src-tauri/target/release/overfly-cli.exe" release-assets
+
+          # Portable Windows x64 ZIP (GUI + CLI + config + skill + docs)
+          $portable = "release-assets/portable-stage"
+          New-Item -ItemType Directory -Force "$portable/skills/overfly" | Out-Null
+          Copy-Item "src-tauri/target/release/overfly.exe" $portable
+          Copy-Item "src-tauri/target/release/overfly-cli.exe" $portable
+          Copy-Item "overfly.example.toml" $portable
+          Copy-Item "README.md" $portable
+          Copy-Item "LICENSE" $portable
+          Copy-Item "skills/overfly/SKILL.md" "$portable/skills/overfly/SKILL.md"
+          Compress-Archive -Path "$portable/*" -DestinationPath "release-assets/overfly-portable-windows-x64.zip" -Force
+          Remove-Item -Recurse -Force $portable
+
+          # Chrome / Edge / Brave Manifest V3 Browser Bridge extension ZIP
+          Compress-Archive -Path "browser-extension/*" -DestinationPath "release-assets/overfly-browser-extension.zip" -Force
+
+          # Verify all expected release assets are present
+          $assets = Get-ChildItem release-assets | Select-Object Name, Length
+          $assets | Format-Table -AutoSize
+          foreach ($required in @("overfly-cli.exe", "overfly-portable-windows-x64.zip", "overfly-browser-extension.zip")) {
+            if (-not (Test-Path "release-assets/$required")) {
+              throw "Missing required release asset: $required"
+            }
+          }
+
+      - name: Upload release bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: overfly-windows-release-assets
+          path: release-assets/*
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*
+          generate_release_notes: true

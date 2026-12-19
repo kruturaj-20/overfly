@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Overfly Browser Bridge</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="card">
+      <header class="header">
+        <div class="brand">
+          <img src="icons/icon-48.png" alt="Overfly" class="logo" />
+          <div>
+            <h1>Overfly Bridge</h1>
+            <p class="subtitle">Zero-setup live tab control</p>
+          </div>
+        </div>
+        <span id="statusBadge" class="badge badge-off">Offline</span>
+      </header>
+
+      <section class="status-box">
+        <div id="statusText" class="status-text">Checking connection…</div>
+        <div id="lastAction" class="last-action"></div>
+      </section>
+
+      <section class="controls">
+        <label class="toggle-row">
+          <span>
+            <strong>Enable Bridge</strong>
+            <small>Allow local Overfly app &amp; MCP to inspect/act on tabs</small>
+          </span>
+          <input id="enabledToggle" type="checkbox" checked />
+        </label>
+
+        <label class="toggle-row">
+          <span>
+            <strong>Trusted Input (Debugger)</strong>
+            <small>Dispatches real browser clicks &amp; typing (isTrusted=true)</small>
+          </span>
+          <input id="trustedToggle" type="checkbox" checked />
+        </label>
+
+        <div class="port-row">
+          <label for="portInput">Local Bridge Port</label>
+          <input id="portInput" type="number" min="1024" max="65535" value="17373" />
+        </div>
+      </section>
+
+      <footer class="actions">
+        <button id="reconnectBtn" type="button" class="btn-primary">Reconnect</button>
+      </footer>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>
