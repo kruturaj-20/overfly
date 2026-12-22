@@ -7,6 +7,7 @@
     <a href="https://github.com/kruturaj-20/overfly/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/kruturaj-20/overfly/ci.yml?style=flat-square&label=CI" alt="CI" /></a>
     <a href="https://github.com/kruturaj-20/overfly/releases/latest"><img src="https://img.shields.io/github/v/release/kruturaj-20/overfly?style=flat-square" alt="Release" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License" /></a>
+    <a href="https://mcpservers.org/servers/kruturaj-20/overfly"><img src="https://mcpservers.org/badge.svg" alt="Listed on mcpservers.org" /></a>
   </p>
 
   <img src="assets/overfly-demo.gif" alt="Overfly controlling a local browser app via the floating HUD and Chrome extension bridge" width="860" />
